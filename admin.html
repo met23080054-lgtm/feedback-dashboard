@@ -48,8 +48,7 @@
           <select id="filterRating"
             class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white
                    focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-            <option value="">Any</option>
-            <option value="1">★ 1+</option>
+            <option value="1" selected>★ 1+ (All)</option>
             <option value="2">★★ 2+</option>
             <option value="3">★★★ 3+</option>
             <option value="4">★★★★ 4+</option>
@@ -150,12 +149,12 @@
       const countEl  = document.getElementById('resultCount');
       const tbody    = document.getElementById('tableBody');
 
-      countEl.textContent = entries.length + ' result' + (entries.length !== 1 ? 's' : '');
+      countEl.textContent = 'Showing ' + entries.length + ' of ' + total + ' feedbacks';
 
       if (entries.length === 0) {
         const msg = total === 0
           ? 'No feedback yet.'
-          : 'No results match the current filters.';
+          : 'No feedback matches your filters';
         tbody.innerHTML =
           '<tr><td colspan="5">'
           + '<div class="text-center py-12 text-slate-400">'
