@@ -4,11 +4,6 @@ nav a[aria-current="page"] {
   color: #fff;
 }
 
-/* Sentiment row colours */
-.row-red td    { background-color: #fef2f2; }
-.row-yellow td { background-color: #fefce8; }
-.row-green td  { background-color: #f0fdf4; }
-
 /* Location badge */
 .badge {
   display: inline-block;
