@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Feedback — Feedback Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+  <nav class="bg-blue-800 h-14 px-6 flex items-center gap-1 shadow">
+    <a href="submit.html" class="text-white font-bold text-base mr-4 no-underline whitespace-nowrap">
+      Feedback Dashboard
+    </a>
+    <a href="submit.html"
+       class="text-blue-200 text-sm px-3.5 py-1.5 rounded-md transition hover:bg-white/20 hover:text-white"
+       aria-current="page">
+      Submit Feedback
+    </a>
+    <a href="admin.html"
+       class="text-blue-200 text-sm px-3.5 py-1.5 rounded-md transition hover:bg-white/20 hover:text-white">
+      Admin View
+    </a>
+  </nav>
+
+  <main class="max-w-xl mx-auto mt-10 px-5 pb-16">
+    <div class="bg-white border border-slate-200 rounded-xl p-8 shadow-sm">
+
+      <h1 class="text-2xl font-bold text-slate-900 mb-1">Share Your Feedback</h1>
+      <p class="text-sm text-slate-500 mb-6">We'd love to hear about your experience. Comment is required.</p>
+
+      <div id="successAlert" class="hidden mb-5 p-3.5 rounded-lg bg-green-50 border border-green-200 text-green-700 text-sm font-medium">
+        ✓ Thank you! Your feedback has been submitted successfully.
+      </div>
+      <div id="errorAlert" class="hidden mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm"></div>
+
+      <form id="feedbackForm" novalidate>
+
+        <!-- Name -->
+        <div class="mb-5">
+          <label for="name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Name <span class="font-normal text-slate-400 text-xs">(optional)</span>
+          </label>
+          <input type="text" id="name" placeholder="Your name" autocomplete="name"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white
+                   focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+        </div>
+
+        <!-- Location -->
+        <div class="mb-5">
+          <label for="location" class="block text-sm font-semibold text-slate-700 mb-1.5">Location</label>
+          <select id="location"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white
+                   focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+            <option value="District 1">District 1</option>
+            <option value="District 3">District 3</option>
+            <option value="Thao Dien">Thao Dien</option>
+          </select>
+        </div>
+
+        <!-- Rating -->
+        <div class="mb-5">
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Rating <span class="text-red-500">*</span>
+          </label>
+          <div id="starRating" class="flex gap-0.5" role="radiogroup" aria-label="Rating">
+            <span class="star text-[2rem] leading-none cursor-pointer select-none text-slate-300 transition-transform hover:scale-110"
+                  data-value="1" role="radio" aria-label="1 star" tabindex="0">★</span>
+            <span class="star text-[2rem] leading-none cursor-pointer select-none text-slate-300 transition-transform hover:scale-110"
+                  data-value="2" role="radio" aria-label="2 stars" tabindex="0">★</span>
+            <span class="star text-[2rem] leading-none cursor-pointer select-none text-slate-300 transition-transform hover:scale-110"
+                  data-value="3" role="radio" aria-label="3 stars" tabindex="0">★</span>
+            <span class="star text-[2rem] leading-none cursor-pointer select-none text-slate-300 transition-transform hover:scale-110"
+                  data-value="4" role="radio" aria-label="4 stars" tabindex="0">★</span>
+            <span class="star text-[2rem] leading-none cursor-pointer select-none text-slate-300 transition-transform hover:scale-110"
+                  data-value="5" role="radio" aria-label="5 stars" tabindex="0">★</span>
+          </div>
+          <div id="starHint" class="text-xs text-slate-400 mt-1 min-h-[1em]">Click to rate</div>
+          <input type="hidden" id="ratingValue">
+        </div>
+
+        <!-- Comment -->
+        <div class="mb-6">
+          <label for="comment" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Comment <span class="text-red-500">*</span>
+          </label>
+          <textarea id="comment" rows="4" placeholder="Tell us about your experience..."
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white
+                   focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition
+                   resize-y min-h-[110px] leading-relaxed font-[inherit]"></textarea>
+        </div>
+
+        <button type="submit"
+          class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-blue-600 hover:bg-blue-700
+                 active:scale-[0.98] text-white text-sm font-semibold rounded-lg transition cursor-pointer border-none">
+          Submit Feedback
+        </button>
+
+      </form>
+    </div>
+  </main>
+
+  <script src="shared/app.js"></script>
+  <script>
+    // ── Star rating ───────────────────────────────────────────────
+    const stars       = document.querySelectorAll('.star');
+    const ratingInput = document.getElementById('ratingValue');
+    const starHint    = document.getElementById('starHint');
+    let selectedRating = 0;
+    const HINTS = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+
+    function highlightStars(n) {
+      stars.forEach(s => {
+        const filled = +s.dataset.value <= n;
+        s.classList.toggle('text-amber-400', filled);
+        s.classList.toggle('text-slate-300', !filled);
+      });
+    }
+
+    function selectRating(val) {
+      selectedRating = val;
+      ratingInput.value = val;
+      highlightStars(val);
+      starHint.textContent = HINTS[val] || '';
+    }
+
+    stars.forEach(star => {
+      const val = +star.dataset.value;
+      star.addEventListener('mouseenter', () => highlightStars(val));
+      star.addEventListener('mouseleave', () => highlightStars(selectedRating));
+      star.addEventListener('click',      () => selectRating(val));
+      star.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectRating(val); }
+      });
+    });
+
+    // ── Form submission ───────────────────────────────────────────
+    const form         = document.getElementById('feedbackForm');
+    const successAlert = document.getElementById('successAlert');
+    const errorAlert   = document.getElementById('errorAlert');
+
+    function showError(msg) {
+      errorAlert.textContent = msg;
+      errorAlert.classList.remove('hidden');
+      successAlert.classList.add('hidden');
+      errorAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function showSuccess() {
+      successAlert.classList.remove('hidden');
+      errorAlert.classList.add('hidden');
+      successAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetForm() {
+      form.reset();
+      selectedRating = 0;
+      ratingInput.value = '';
+      highlightStars(0);
+      starHint.textContent = 'Click to rate';
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const comment = document.getElementById('comment').value.trim();
+      if (!ratingInput.value) { showError('Please select a rating.'); return; }
+      if (!comment)           { showError('Comment is required.'); return; }
+
+      const entry = {
+        id:        Date.now().toString(),
+        name:      document.getElementById('name').value.trim(),
+        location:  document.getElementById('location').value,
+        rating:    parseInt(ratingInput.value, 10),
+        comment,
+        timestamp: new Date().toISOString(),
+      };
+
+      const existing = getEntries();
+      existing.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+
+      showSuccess();
+      resetForm();
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+/* Active nav link */
+nav a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+/* Sentiment row colours */
+.row-red td    { background-color: #fef2f2; }
+.row-yellow td { background-color: #fefce8; }
+.row-green td  { background-color: #f0fdf4; }
+
+/* Location badge */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #e0e7ff;
+  color: #3730a3;
+  white-space: nowrap;
+}
+
+/* Star display in table */
+.stars-filled { color: #f59e0b; }
+.stars-empty  { color: #d1d5db; }
+
+/* Anonymous name */
+.anon {
+  color: #94a3b8;
+  font-style: italic;
+}

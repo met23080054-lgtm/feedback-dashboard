@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin View — Feedback Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+  <nav class="bg-blue-800 h-14 px-6 flex items-center gap-1 shadow">
+    <a href="submit.html" class="text-white font-bold text-base mr-4 no-underline whitespace-nowrap">
+      Feedback Dashboard
+    </a>
+    <a href="submit.html"
+       class="text-blue-200 text-sm px-3.5 py-1.5 rounded-md transition hover:bg-white/20 hover:text-white">
+      Submit Feedback
+    </a>
+    <a href="admin.html"
+       class="text-blue-200 text-sm px-3.5 py-1.5 rounded-md transition hover:bg-white/20 hover:text-white"
+       aria-current="page">
+      Admin View
+    </a>
+  </nav>
+
+  <main class="max-w-5xl mx-auto mt-8 px-5 pb-16">
+
+    <!-- Filters -->
+    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm mb-4">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Filters</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+
+        <div>
+          <label for="filterLocation" class="block text-xs font-semibold text-slate-600 mb-1">Location</label>
+          <select id="filterLocation"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white
+                   focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+            <option value="">All locations</option>
+            <option value="District 1">District 1</option>
+            <option value="District 3">District 3</option>
+            <option value="Thao Dien">Thao Dien</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filterRating" class="block text-xs font-semibold text-slate-600 mb-1">Min rating</label>
+          <select id="filterRating"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white
+                   focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+            <option value="">Any</option>
+            <option value="1">★ 1+</option>
+            <option value="2">★★ 2+</option>
+            <option value="3">★★★ 3+</option>
+            <option value="4">★★★★ 4+</option>
+            <option value="5">★★★★★ 5 only</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filterFrom" class="block text-xs font-semibold text-slate-600 mb-1">Date from</label>
+          <input type="date" id="filterFrom"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white
+                   focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+        </div>
+
+        <div>
+          <label for="filterTo" class="block text-xs font-semibold text-slate-600 mb-1">Date to</label>
+          <input type="date" id="filterTo"
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 bg-white
+                   focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+      <span id="resultCount" class="text-sm text-slate-500"></span>
+      <button id="exportBtn"
+        class="inline-flex items-center gap-1.5 px-4 py-2 bg-green-600 hover:bg-green-700
+               active:scale-[0.98] text-white text-sm font-semibold rounded-lg transition cursor-pointer border-none">
+        &#8595; Export CSV
+      </button>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              <th class="bg-slate-50 px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200 whitespace-nowrap">Timestamp</th>
+              <th class="bg-slate-50 px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200">Name</th>
+              <th class="bg-slate-50 px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200">Location</th>
+              <th class="bg-slate-50 px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200">Rating</th>
+              <th class="bg-slate-50 px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200">Comment</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="shared/app.js"></script>
+  <script>
+    // ── Helpers ───────────────────────────────────────────────────
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderStars(n) {
+      return '<span class="stars-filled">' + '★'.repeat(n) + '</span>'
+           + '<span class="stars-empty">'  + '★'.repeat(5 - n) + '</span>';
+    }
+
+    function sentimentClass(rating) {
+      if (rating <= 2) return 'row-red';
+      if (rating === 3) return 'row-yellow';
+      return 'row-green';
+    }
+
+    // ── Filtering ─────────────────────────────────────────────────
+    function getFiltered() {
+      const loc       = document.getElementById('filterLocation').value;
+      const minRating = parseInt(document.getElementById('filterRating').value, 10) || 0;
+      const dateFrom  = document.getElementById('filterFrom').value;
+      const dateTo    = document.getElementById('filterTo').value;
+
+      return getEntries().filter(e => {
+        if (loc && e.location !== loc) return false;
+        if (minRating && e.rating < minRating) return false;
+        const d = localDateStr(e.timestamp);
+        if (dateFrom && d < dateFrom) return false;
+        if (dateTo   && d > dateTo)   return false;
+        return true;
+      });
+    }
+
+    // ── Render ────────────────────────────────────────────────────
+    function renderTable() {
+      const entries  = getFiltered();
+      const total    = getEntries().length;
+      const countEl  = document.getElementById('resultCount');
+      const tbody    = document.getElementById('tableBody');
+
+      countEl.textContent = entries.length + ' result' + (entries.length !== 1 ? 's' : '');
+
+      if (entries.length === 0) {
+        const msg = total === 0
+          ? 'No feedback submitted yet. <a href="submit.html" class="text-blue-600 underline">Be the first!</a>'
+          : 'No results match the current filters.';
+        tbody.innerHTML =
+          '<tr><td colspan="5">'
+          + '<div class="text-center py-12 text-slate-400">'
+          + '<div class="text-4xl mb-3">📋</div>'
+          + '<p class="text-sm">' + msg + '</p>'
+          + '</div></td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = entries.map(e =>
+        '<tr class="' + sentimentClass(e.rating) + '">'
+        + '<td class="px-4 py-3 border-b border-slate-100 whitespace-nowrap text-slate-600">' + esc(formatDate(e.timestamp)) + '</td>'
+        + '<td class="px-4 py-3 border-b border-slate-100 text-slate-700">'
+          + (e.name ? esc(e.name) : '<span class="anon">Anonymous</span>') + '</td>'
+        + '<td class="px-4 py-3 border-b border-slate-100"><span class="badge">' + esc(e.location) + '</span></td>'
+        + '<td class="px-4 py-3 border-b border-slate-100 whitespace-nowrap">' + renderStars(e.rating) + '</td>'
+        + '<td class="px-4 py-3 border-b border-slate-100 text-slate-700 max-w-xs break-words">' + esc(e.comment) + '</td>'
+        + '</tr>'
+      ).join('');
+    }
+
+    // ── CSV export ────────────────────────────────────────────────
+    function exportCSV() {
+      const entries = getFiltered();
+      if (entries.length === 0) { alert('No data to export.'); return; }
+
+      const rows = [
+        ['Timestamp', 'Name', 'Location', 'Rating', 'Comment'],
+        ...entries.map(e => [
+          formatDate(e.timestamp),
+          e.name || '',
+          e.location,
+          e.rating,
+          e.comment,
+        ]),
+      ].map(row =>
+        row.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(',')
+      );
+
+      const blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = 'feedback_' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ── Wire up ───────────────────────────────────────────────────
+    ['filterLocation', 'filterRating', 'filterFrom', 'filterTo'].forEach(id =>
+      document.getElementById(id).addEventListener('change', renderTable)
+    );
+    document.getElementById('exportBtn').addEventListener('click', exportCSV);
+
+    renderTable();
+  </script>
+
+</body>
+</html>
