@@ -179,26 +179,27 @@
     // ── CSV export ────────────────────────────────────────────────
     function exportCSV() {
       const entries = getFiltered();
-      if (entries.length === 0) { alert('No data to export.'); return; }
+      if (entries.length === 0) { alert('Nothing to export'); return; }
 
-      const rows = [
-        ['Timestamp', 'Name', 'Location', 'Rating', 'Comment'],
+      const escape = cell => '"' + String(cell).replace(/"/g, '""') + '"';
+
+      const lines = [
+        'Date,Location,Rating,Name,Comment',
         ...entries.map(e => [
           formatDate(e.timestamp),
-          e.name || '',
           e.location,
           e.rating,
-          e.comment,
-        ]),
-      ].map(row =>
-        row.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(',')
-      );
+          e.name || '',
+          escape(e.comment),
+        ].join(',')),
+      ];
 
-      const blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const BOM  = '﻿';
+      const blob = new Blob([BOM + 'sep=,\n' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const url  = URL.createObjectURL(blob);
       const a    = document.createElement('a');
       a.href     = url;
-      a.download = 'feedback_' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.download = 'feedback-export-' + new Date().toISOString().slice(0, 10) + '.csv';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
